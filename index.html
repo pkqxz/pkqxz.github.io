@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computing Civilization Museum</title>
+  <meta name="description" content="A journey from the abacus to artificial intelligence." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --blue: #0055ff;
+      --blue-light: #e5efff;
+      --border: rgba(0, 0, 0, 0.08);
+      --glow-color: rgba(0, 85, 255, 0.04);
+      --bg-grid: rgba(0, 0, 0, 0.02);
+      --bg-grid-size: 50px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 15% 10%, var(--glow-color), transparent 50%),
+        radial-gradient(circle at 85% 90%, var(--glow-color), transparent 50%),
+        linear-gradient(135deg, rgba(245, 245, 250, 0.8) 0%, rgba(255, 255, 255, 1) 100%),
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, var(--bg-grid-size) var(--bg-grid-size), var(--bg-grid-size) var(--bg-grid-size);
+      background-attachment: fixed;
+      line-height: 1.6;
+      transition: background-image 1.2s ease;
+      overflow-x: hidden;
+    }
+
+    a, button, input, .acc-header, .star-node, .hidden-bit { 
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M12 2v20M2 12h20' stroke='%23111111' stroke-width='1.5'/></svg>") 12 12, pointer; 
+    }
+
+    .container { width: min(1300px, calc(100% - 48px)); margin: 0 auto; position: relative; z-index: 2; }
+
+    header { 
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 50; 
+      background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border); transition: all 0.4s ease; 
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    header.scrolled { background: rgba(255, 255, 255, 0.95); box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; background: var(--blue); color: #fff; font-weight: 700; border-radius: 8px; }
+    .nav-links { display: flex; gap: 32px; font-size: 13px; font-weight: 500; }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--blue); }
+
+    .hero { padding: 160px 0 80px; min-height: 100vh; display: flex; align-items: center; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 60px; align-items: center; }
+    
+    .eyebrow { font-family: 'Space Grotesk', sans-serif; font-size: 13px; letter-spacing: 0.1em; color: var(--blue); text-transform: uppercase; margin-bottom: 24px; display: block; font-weight: 700; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(44px, 6vw, 80px); line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 24px; font-weight: 700; }
+    h1 span { color: var(--blue); }
+    .hero p { color: var(--muted); font-size: 18px; max-width: 540px; margin-bottom: 32px; line-height: 1.7; }
+
+    /* Guide Box */
+    .guide-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); max-width: 540px; }
+    .guide-label { font-family: 'Space Grotesk', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 0.1em; font-weight: 600; margin-bottom: 12px; display: block; text-transform: uppercase; }
+    .guide-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .guide-item { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text); text-decoration: none; transition: 0.2s; padding: 6px 8px; border-radius: 6px; }
+    .guide-item:hover { background: var(--blue-light); color: var(--blue); }
+    .guide-item b { font-family: 'Space Grotesk', sans-serif; color: var(--blue); font-size: 13px; }
+
+    /* Quick Jump */
+    .quick-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 40px; font-size: 13px; }
+    .quick-jump span { color: var(--muted); font-weight: 500; }
+    .quick-jump a { color: var(--blue); text-decoration: none; padding: 4px 10px; border: 1px solid rgba(0,85,255,0.2); border-radius: 20px; transition: 0.2s; background: #fff; }
+    .quick-jump a:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; height: 54px; padding: 0 40px; background: var(--blue); color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; text-decoration: none; border: none; border-radius: 12px; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn:hover { background: #0044cc; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 85, 255, 0.2); }
+
+    /* Terminal */
+    .hero-terminal { background: #fdfdfd; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.04); position: relative; }
+    .terminal-head { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #e0e0e0; }
+    .dot:nth-child(1) { background: #ff5f56; } .dot:nth-child(2) { background: #ffbd2e; } .dot:nth-child(3) { background: #27c93f; }
+    .code { font-family: 'Space Grotesk', monospace; font-size: 13px; line-height: 1.8; color: #333; height: 200px; overflow-y: auto; }
+    .code .k { color: #d73a49; } .code .s { color: #032f62; } .code .c { color: #6a737d; }
+    .cursor-blink { display: inline-block; width: 8px; height: 14px; background: #333; animation: blink 1s step-end infinite; vertical-align: middle; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    section { padding: 100px 0; position: relative; }
+    .section-head { margin-bottom: 60px; }
+    .section-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(32px, 4vw, 48px); margin-bottom: 16px; letter-spacing: -0.03em; }
+    .section-head p { color: var(--muted); font-size: 16px; max-width: 600px; }
+    .section-label { font-family: 'Space Grotesk', sans-serif; font-size: 12px; color: var(--blue); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; display: block; font-weight: 700; }
+
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    /* Timeline */
+    .v-timeline { position: relative; max-width: 1100px; margin: 0 auto; }
+    .v-timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 30px; width: 2px; background: #f0f0f0; }
+    .v-item { position: relative; display: flex; gap: 60px; margin-bottom: 100px; padding-left: 80px; scroll-margin-top: 100px; }
+    .v-dot { position: absolute; left: 24px; top: 12px; width: 14px; height: 14px; background: var(--blue); border-radius: 50%; z-index: 3; box-shadow: 0 0 0 4px #fff; transition: 0.5s; }
+    .v-timeline.pulse .v-dot { background: #00d2ff; box-shadow: 0 0 0 6px var(--blue-light); }
+    
+    .v-era-side { width: 200px; flex-shrink: 0; text-align: right; cursor: pointer; transition: 0.3s; }
+    .v-era-side:hover { transform: translateX(-5px); }
+    .v-era-num { font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; color: #f0f0f0; line-height: 1; margin-bottom: 8px; transition: 0.3s; }
+    .v-era-side:hover .v-era-num { color: var(--blue-light); }
+    .v-era-label { font-size: 14px; color: var(--text); font-weight: 600; letter-spacing: 0.05em; }
+    
+    .v-content { flex: 1; border-left: 1px solid var(--border); padding-left: 40px; }
+    .v-content h3 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; margin-bottom: 16px; color: var(--text); }
+    .v-content p.lead { color: var(--muted); font-size: 16px; margin-bottom: 30px; max-width: 700px; }
+
+    /* Items */
+    .modal-items { list-style: none; display: grid; gap: 0; border-top: 1px solid var(--border); }
+    .acc-item { background: transparent; overflow: hidden; position: relative; transition: 0.3s; border-bottom: 1px solid var(--border); }
+    .acc-header { display: flex; align-items: center; padding: 24px 0; transition: 0.3s; }
+    .acc-item:hover .acc-header { padding-left: 12px; }
+    .acc-year { font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: var(--blue); width: 100px; flex-shrink: 0; font-weight: 700; }
+    .acc-title { font-size: 18px; font-weight: 600; flex: 1; color: var(--text); }
+    .acc-icon { color: var(--muted); transition: transform 0.3s; font-family: monospace; }
+    .acc-item.open .acc-icon { transform: rotate(45deg); color: var(--blue); }
+    .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+    .acc-body-inner { padding: 0 0 24px 100px; display: flex; gap: 32px; }
+    .acc-img { width: 240px; height: 160px; object-fit: cover; flex-shrink: 0; border-radius: 12px; transition: 0.3s; }
+    .acc-text { color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .acc-item.open::after { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 100%; background: var(--blue); }
+
+    /* Star Map */
+    .btn-star { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; border-radius: 8px; transition: 0.3s; margin-bottom: 20px; }
+    .btn-star:hover { background: #f5f5f5; border-color: #ccc; }
+    .star-map-area { display: none; position: relative; height: 300px; border: 1px solid var(--border); background: #fafafa; border-radius: 16px; overflow: hidden; }
+    .star-map-area.active { display: block; animation: fadeIn 0.4s ease; }
+    .star-map-area::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(0, 85, 255, 0.05) 0%, transparent 70%); }
+    .star-node { position: absolute; width: 10px; height: 10px; background: var(--blue); border-radius: 50%; transform: translate(-50%, -50%); transition: 0.3s; box-shadow: 0 0 0 4px rgba(0,85,255,0.1); }
+    .star-node::after { content: attr(data-name); position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--text); opacity: 0; transition: 0.3s; background: #fff; padding: 4px 8px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .star-node:hover { transform: translate(-50%, -50%) scale(1.3); }
+    .star-node:hover::after { opacity: 1; }
+
+    /* Memory Wall */
+    .memory-container { display: grid; grid-template-columns: 350px 1fr; gap: 60px; }
+    .memory-form { border: 1px solid var(--border); padding: 32px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); }
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 13px; color: var(--text); font-weight: 600; margin-bottom: 8px; }
+    .form-group input { width: 100%; height: 44px; background: #f5f5f7; border: 1px solid transparent; border-radius: 8px; color: var(--text); padding: 0 16px; font-family: 'Inter', sans-serif; font-size: 15px; outline: none; transition: 0.3s; }
+    .form-group input:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0,85,255,0.1); }
+    .memory-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .memory-card { border: 1px solid var(--border); padding: 24px; background: #fff; border-radius: 16px; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+    .memory-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); border-color: rgba(0,85,255,0.3); }
+    .memory-card .mem-head { display: flex; justify-content: space-between; font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: var(--blue); font-weight: 700; margin-bottom: 12px; }
+    .memory-card .mem-text { color: var(--muted); font-size: 15px; }
+
+    /* Interactive */
+    .interactive-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; border-top: 1px solid var(--border); padding-top: 60px; }
+    .tool-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 24px; margin-bottom: 12px; color: var(--text); }
+    .tool-header p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .field-row { display: flex; gap: 12px; }
+    input[type="text"] { flex: 1; height: 48px; background: #f5f5f7; border: 1px solid transparent; color: var(--text); padding: 0 16px; font-family: 'Inter', sans-serif; font-size: 15px; border-radius: 8px; outline: none; transition: 0.3s; }
+    input[type="text"]:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0,85,255,0.1); }
+    .output-box { margin-top: 20px; padding: 20px; border: 1px solid var(--border); font-family: 'Space Grotesk', monospace; font-size: 14px; color: var(--blue); background: #fafafa; border-radius: 12px; min-height: 90px; word-break: break-all; }
+
+    /* Certificate */
+    .certificate { border: 1px solid var(--border); padding: 40px 24px; margin-top: 20px; background: #fff; border-radius: 16px; position: relative; overflow: hidden; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.03); }
+    .cert-name { font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 700; margin: 16px 0; color: var(--text); word-break: break-all; }
+    .cert-meta { display: grid; grid-template-columns: 1fr; gap: 12px; border-top: 1px solid var(--border); padding-top: 20px; margin-top: 20px; font-size: 12px; text-align: left; }
+    .cert-meta span { color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .cert-meta b { font-family: 'Space Grotesk', sans-serif; color: var(--text); font-size: 14px; }
+
+    /* Reflection */
+    #reflection { padding: 150px 0; background: #fafafa; border-top: 1px solid var(--border); }
+    #reflection .container { max-width: 900px; }
+    #reflection .quote { font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3.5vw, 36px); font-weight: 700; line-height: 1.4; margin-bottom: 60px; color: var(--text); letter-spacing: -0.02em; }
+    #reflection .quote span { color: var(--blue); }
+    #reflection p { color: var(--muted); font-size: 18px; line-height: 2; margin-bottom: 32px; }
+    #reflection strong { color: var(--text); font-weight: 600; }
+
+    footer { padding: 40px 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; font-family: 'Space Grotesk', sans-serif; background: #fff; }
+
+    /* Trails & Ripples */
+    .trail-bit { position: fixed; pointer-events: none; font-family: 'Space Grotesk', monospace; color: rgba(0, 85, 255, 0.4); font-size: 12px; font-weight: 700; z-index: 100; animation: fadeOut 0.6s forwards; }
+    @keyframes fadeOut { to { opacity: 0; transform: translateY(-15px) scale(1.2); } }
+    .click-ripple { position: fixed; pointer-events: none; width: 20px; height: 20px; border: 2px solid var(--blue); border-radius: 50%; transform: translate(-50%, -50%); z-index: 100; animation: ripple 0.6s ease-out forwards; }
+    @keyframes ripple { to { width: 150px; height: 150px; opacity: 0; border-width: 1px; } }
+
+    /* Hidden Bits */
+    .hidden-bit { display: inline-block; opacity: 0.2; color: var(--blue); font-weight: bold; font-family: monospace; transition: 0.3s; padding: 0 4px; user-select: none; font-size: 14px; }
+    .hidden-bit:hover { opacity: 1; transform: scale(1.5); }
+    .hidden-bit.found { opacity: 1; color: #00cc66; pointer-events: none; }
+
+    /* Easter Egg */
+    #easter-egg-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(255, 255, 255, 0.95); display: none; justify-content: center; align-items: center; flex-direction: column; color: var(--text); text-align: center; padding: 20px; backdrop-filter: blur(15px); }
+    #easter-egg-overlay.show { display: flex; animation: fadeIn 0.5s ease; }
+    .matrix-text { font-family: monospace; color: var(--blue); font-size: 28px; margin-bottom: 30px; letter-spacing: 8px; }
+    .egg-title { font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 900; color: var(--text); margin-bottom: 20px; }
+    .egg-desc { color: var(--muted); font-size: 18px; max-width: 600px; line-height: 2; }
+
+    /* Controls */
+    .controls { position: fixed; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 12px; z-index: 100; }
+    .ctl-btn { padding: 10px 20px; background: rgba(255, 255, 255, 0.9); border: 1px solid var(--border); color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; border-radius: 8px; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .ctl-btn:hover { background: #f5f5f5; }
+    .ctl-btn[aria-pressed="false"] { opacity: 0.5; }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .memory-container { grid-template-columns: 1fr; gap: 40px; }
+      .hero { padding: 120px 0 60px; }
+      .v-item { flex-direction: column; gap: 16px; padding-left: 60px; }
+      .v-era-side { text-align: left; display: flex; align-items: baseline; gap: 16px; }
+      .v-era-num { font-size: 36px; }
+      .v-content { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 24px; }
+      .acc-body-inner { padding-left: 0; flex-direction: column; }
+      .acc-img { width: 100%; height: 220px; }
+      .memory-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 40px; }
+      .guide-steps { grid-template-columns: 1fr; }
+      .v-item { padding-left: 30px; }
+      .v-timeline::before { left: 10px; }
+      .v-dot { left: 4px; }
+      .acc-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .acc-year { width: auto; }
+      .field-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="siteHeader">
+    <div class="container nav">
+      <a href="#" class="brand">
+        <div class="brand-mark">01</div>
+        <span>Computing Civilization</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#timeline">Timeline</a>
+        <a href="#memory">Memory</a>
+        <a href="#interactive">Interactive</a>
+        <a href="#reflection">Reflection</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <span class="eyebrow">Computer Culture Museum</span>
+          <h1>From Abacus to<br><span>Artificial Intelligence</span></h1>
+          <p>Tracing the history of computing technology from specialized tools to mass culture, with a focus on key milestones in China's independent innovation.</p>
+          
+          <!-- Exhibition Guide -->
+          <div class="guide-box">
+            <span class="guide-label">Exhibition Guide</span>
+            <div class="guide-steps">
+              <a href="#timeline" class="guide-item"><b>01</b> Timeline</a>
+              <a href="#memory" class="guide-item"><b>02</b> Memory Wall</a>
+              <a href="#interactive" class="guide-item"><b>03</b> Interactive</a>
+              <a href="#reflection" class="guide-item"><b>04</b> Reflection</a>
+            </div>
+          </div>
+
+          <!-- Quick Jump -->
+          <div class="quick-jump">
+            <span>Quick Jump:</span>
+            <a href="#era-0">Mechanical Dawn</a>
+            <a href="#era-1">Electronic Era</a>
+            <a href="#era-2">Network Culture</a>
+            <a href="#era-3">Intelligent Age</a>
+          </div>
+
+          <a href="#timeline" class="btn">Start Tour</a>
+        </div>
+        <div class="hero-terminal reveal">
+          <div class="terminal-head"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <pre class="code" id="typingCode"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-label">Timeline</span>
+          <h2>The Evolution of Computing</h2>
+          <p>Stroll down the timeline and click on exhibits to expand detailed information.</p>
+        </div>
+        <div class="v-timeline" id="vTimeline"></div>
+      </div>
+    </section>
+
+    <section id="memory">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-label">Your Memory</span>
+          <h2>Zone 05: Computing Memory</h2>
+          <p>History is not just the stories of great people, but our daily lives.</p>
+        </div>
+        <div class="memory-container">
+          <div class="memory-form reveal">
+            <h3 style="font-family:'Space Grotesk'; margin-bottom:24px; font-size:24px; color:var(--text);">Write Your Memory</h3>
+            <div class="form-group"><label>Year</label><input type="text" id="memYear" placeholder="e.g., 2010"></div>
+            <div class="form-group"><label>Device</label><input type="text" id="memDevice" placeholder="e.g., Desktop / Nokia"></div>
+            <div class="form-group"><label>One-sentence Memory</label><input type="text" id="memText" placeholder="e.g., Playing Minesweeper..."></div>
+            <button class="btn" id="addMemoryBtn" style="margin-top:16px; width:100%;">Write to Archive</button>
+          </div>
+          <div class="memory-list reveal" id="memoryList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="interactive">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-label">Interactive</span>
+          <h2>Interactive Experience</h2>
+        </div>
+        <div class="interactive-grid">
+          <div class="reveal">
+            <div class="tool-header">
+              <h3>Binary Encoder</h3>
+              <p>Enter text to see its corresponding 8-bit binary code.</p>
+            </div>
+            <div class="field-row">
+              <input type="text" id="binaryInput" value="Computing Culture">
+              <button class="btn" id="binaryBtn">Convert</button>
+            </div>
+            <div class="output-box" id="binaryOutput"></div>
+          </div>
+          
+          <div class="reveal">
+            <div class="tool-header">
+              <h3>Museum Certificate</h3>
+              <p>Enter your name to generate a digital memory archive.</p>
+            </div>
+            <div class="field-row">
+              <input type="text" id="nameInput" placeholder="Enter your name">
+              <button class="btn" id="certBtn">Generate</button>
+            </div>
+            <div class="certificate" id="certificate">
+              <div style="font-family:'Space Grotesk'; font-size:12px; color:var(--muted); letter-spacing:0.1em;">COMPUTER CULTURE MUSEUM</div>
+              <div class="cert-name" id="certName">Awaiting Generation</div>
+              <div style="font-size:12px; color:var(--muted);">Permanent Archive of Digital Memory Sequence</div>
+              <div class="cert-meta">
+                <div><span>ID</span><b id="certId">CCM-0000</b></div>
+                <div><span>Security Code</span><b id="certHash">--------</b></div>
+                <div><span>Date</span><b id="certDate">----/--/--</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="tool-header">
+              <h3>Binary Melody</h3>
+              <p>Convert text to binary and play it with pitch (headphones recommended).</p>
+            </div>
+            <div class="field-row">
+              <input type="text" id="melodyInput" value="HELLO">
+              <button class="btn" id="melodyBtn">Play</button>
+            </div>
+            <div class="output-box" id="melodyOutput">Awaiting playback...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reflection">
+      <div class="container reveal">
+        <div class="quote">A computing culture museum should not just be a hardware display cabinet, but answer a question: <span>how has technology changed the cognitive methods and pace of life of ordinary people?</span></div>
+        <p>This museum design made me realize that <strong>the core of a computing culture museum is not "listing equipment", but clarifying the relationship between technology and humans.</strong> From punched cards to graphical interfaces, the change is not just input efficiency, but the threshold of "who can use computers"; from stand-alone machines to social networks, the change is not just connection speed, but how culture is produced and disseminated.</p>
+        <p>As a personal project, I tried to combine tech history narrative with a humanistic perspective within limited space, creating a "See—Understand—Remember" visiting experience.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>© 2026 Computing Civilization Museum</span>
+    <span>Designed with Silicon Valley Taste</span>
+  </footer>
+
+  <div id="starModal" style="display:none; position:fixed; inset:0; background:rgba(255,255,255,0.8); z-index:200; place-items:center; padding:24px; backdrop-filter:blur(10px);">
+    <div style="max-width:640px; width:100%; border:1px solid var(--border); padding:40px; position:relative; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.1);">
+      <button id="closeStarModal" style="position:absolute; top:16px; right:16px; background:none; border:none; color:var(--muted); font-size:28px; cursor:pointer;">×</button>
+      <h3 id="starModalTitle" style="font-family:'Space Grotesk'; font-size:28px; margin-bottom:16px; color:var(--text);"></h3>
+      <img id="starModalImg" style="width:100%; height:240px; object-fit:cover; margin-bottom:24px; border-radius:12px;">
+      <p id="starModalDesc" style="color:var(--muted); font-size:15px; line-height:1.8;"></p>
+    </div>
+  </div>
+
+  <div id="easter-egg-overlay">
+    <div class="matrix-text">01001000 01100101 01101100 01101100 01101111</div>
+    <div class="egg-title">ACCESS GRANTED</div>
+    <div class="egg-desc">Congratulations, observant explorer!<br><br>You found the 4 binary fragments (0 and 1) scattered deep in the exhibition.<br>It is these most basic characters that built our massive computing civilization today.<br><br><span style="color:var(--blue); font-family:monospace;">// Awarded: Chief Digital Treasure Hunter</span></div>
+    <button class="btn" id="closeEggBtn" style="margin-top: 40px;">Continue Tour</button>
+  </div>
+
+  <div class="controls">
+    <button class="ctl-btn" id="soundToggle" aria-pressed="true">Sound · ON</button>
+    <button class="ctl-btn" id="trailToggle" aria-pressed="true">Trail · ON</button>
+  </div>
+
+  <script>
+    /* ================= Typing Animation ================= */
+    const snippets = [
+`// Museum Theme
+const museum = {
+  name: "Computing Civilization",
+  theme: "Tool Evolution x Civil Interaction",
+  zones: 4
+};`,
+`// Binary Logic
+function toBinary(str) {
+  return Array.from(str).map(
+    ch => ch.codePointAt(0).toString(2).padStart(8, '0')
+  ).join(' ');
+}`,
+`// Supercomputer
+const superComputer = {
+  name: "Tianhe-1",
+  speed: "Petaflops",
+  year: 2009
+};`
+    ];
+    let sIdx = 0;
+    const typingEl = document.getElementById('typingCode');
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    async function typeLoop() {
+      while(true) {
+        await typeHTML(typingEl, snippets[sIdx]);
+        await sleep(3000);
+        typingEl.innerHTML = '';
+        sIdx = (sIdx + 1) % snippets.length;
+        await sleep(500);
+      }
+    }
+    function typeHTML(el, html) {
+      return new Promise(res => {
+        let i = 0, isTag = false, cur = '';
+        function step() {
+          if(i < html.length) {
+            let c = html[i];
+            if(c === '<') isTag = true;
+            if(c === '>') isTag = false;
+            cur += c; i++;
+            if(!isTag) el.innerHTML = cur + '<span class="cursor-blink"></span>';
+            if(isTag) step(); else setTimeout(step, 30);
+          } else { el.innerHTML = cur + '<span class="cursor-blink"></span>'; res(); }
+        }
+        step();
+      });
+    }
+    window.addEventListener('DOMContentLoaded', typeLoop);
+
+    /* ================= Header Scroll ================= */
+    const header = document.getElementById('siteHeader');
+    window.addEventListener('scroll', () => {
+      if(window.scrollY > 20) header.classList.add('scrolled');
+      else header.classList.remove('scrolled');
+    });
+
+    /* ================= Data ================= */
+    const timelineData = [
+      {
+        era: "Mechanical Dawn", title: "Ancient—17th Century: Pre-Electronic Era",
+        lead: "Computing did not start with electronic computers. Before electronic technology, humans used mechanical and manual methods to lay the logical foundation for automated calculation.",
+        glow: "rgba(255, 140, 0, 0.05)", bg: "rgba(0,0,0,0.02)", size: "40px", 
+        items: [
+          { year: "Ancient", name: "Abacus (China)", img: "https://images.unsplash.com/photo-1587145820266-a5951ee6f620?auto=format&fit=crop&w=400&q=80", desc: "[Time] Ancient. [Event] Counting with beads, calculating with mnemonics. [Significance] A long-used manual computing tool combining positional notation and algorithmic thinking, laying a logical foundation for future computing tool evolution." },
+          { year: "1642", name: "Pascal's Calculator", img: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1642. [Person] French scientist Blaise Pascal. [Event] Achieved automatic carry through gear transmission. [Significance] The first mechanical structure used to assist with tax calculations, foreshadowing the beginning of computing automation." },
+          { year: "1673", name: "Leibniz's Stepped Reckoner", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1673. [Person] German philosopher Gottfried Wilhelm Leibniz. [Event] Implemented multiplication and division based on the adding machine. [Significance] Promoted the development of mechanical computing, and his systematic exposition of binary thinking laid the theoretical groundwork for modern digital computers." }
+        ]
+      },
+      {
+        era: "Electronic Era", title: "1940s—1960s: Birth of Electronic Computers",
+        lead: "Electronic technology and computing demands jointly pushed computers from mechanical to electronic, achieving a quantum leap in computing speed.",
+        glow: "rgba(0, 85, 255, 0.05)", bg: "rgba(0,0,0,0.02)", size: "50px",
+        items: [
+          { year: "1946", name: "ENIAC", img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1946. [Person] Moore School team at UPenn. [Event] Used ~18,000 vacuum tubes for ballistic calculations. [Significance] Marked the entry of electronic computers into the public eye, demonstrating the immense potential of electronic technology." },
+          { year: "1951", name: "UNIVAC I", img: "https://images.unsplash.com/photo-1517430816045-df4b7de11d1d?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1951. [Person] Eckert and Mauchly. [Event] First commercial electronic computer delivered. [Significance] Marked the transition of computers from laboratories to commercial and government applications." },
+          { year: "1958", name: "China's 103 Machine", img: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1958. [Person] First generation of Chinese computer scientists. [Event] Successfully developed the first general-purpose digital electronic computer. [Significance] Filled a domestic gap, providing computational support for projects like 'Two Bombs, One Satellite'." }
+        ]
+      },
+      {
+        era: "Network Culture", title: "1970s—1990s: Personal Computers & Internet",
+        lead: "Computers moved from machine rooms into homes, and from stand-alone machines to the interconnected world, jointly shaping a new digital culture.",
+        glow: "rgba(0, 200, 100, 0.05)", bg: "rgba(0,0,0,0.02)", size: "30px",
+        items: [
+          { year: "1977", name: "Apple II", img: "https://images.unsplash.com/photo-1551739440-5dd934d3a94a?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1977. [Person] Steve Jobs and Steve Wozniak. [Event] Launched an all-in-one personal computer. [Significance] Enabled ordinary people to truly own and control their own computing devices for the first time." },
+          { year: "1981", name: "IBM PC", img: "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1981. [Person] IBM. [Event] Established open architecture and industry standards. [Significance] Rapidly expanded the PC ecosystem, laying the foundation for the modern PC industry." },
+          { year: "1983", name: "Galaxy-1", img: "https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=400&q=80", desc: "[Time] 1983. [Person] NUDT research team. [Event] Successfully developed China's first 100-million-times supercomputer. [Significance] Marked a major breakthrough in China's high-performance computing capabilities." }
+        ]
+      },
+      {
+        era: "Intelligent Age", title: "21st Century: Mobile & AI",
+        lead: "Mobile computing, cloud computing, and AI are deeply integrated, making computing power the infrastructure of social life.",
+        glow: "rgba(150, 50, 255, 0.05)", bg: "rgba(0,0,0,0.02)", size: "60px",
+        items: [
+          { year: "2007", name: "Smartphone", img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80", desc: "[Time] 2007. [Person] Apple. [Event] Released the first-generation iPhone with multi-touch interaction. [Significance] Completely changed human-computer interaction and launched the mobile app ecosystem." },
+          { year: "2009", name: "Tianhe-1", img: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=400&q=80", desc: "[Time] 2009. [Person] NUDT. [Event] Successfully developed China's first petaflop supercomputer. [Significance] Demonstrated the strength of high-performance computing and independent innovation." },
+          { year: "2020s", name: "Generative AI", img: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=400&q=80", desc: "[Time] 2020s. [Person] OpenAI and global AI researchers. [Event] Large language models entered the content production field. [Significance] Reshaped knowledge acquisition and content creation methods." }
+        ]
+      }
+    ];
+
+    /* ================= Easter Egg Logic ================= */
+    let foundBits = [false, false, false, false];
+    const secretChars = ['0', '1', '0', '1'];
+
+    function updateBitCount() {
+      if (foundBits.filter(Boolean).length === 4) {
+        document.getElementById("easter-egg-overlay").classList.add("show");
+      }
+    }
+
+    function getHiddenBitHTML(index) {
+      if (foundBits[index]) return `<span class="hidden-bit found">${secretChars[index]}</span>`;
+      return `<span class="hidden-bit" onclick="findBit(${index})">${secretChars[index]}</span>`;
+    }
+
+    window.findBit = function(index) {
+      foundBits[index] = true;
+      updateBitCount();
+      const node = document.querySelectorAll('.v-content')[index];
+      const leadP = node.querySelector('p.lead');
+      const bitSpan = leadP.querySelector('.hidden-bit');
+      if(bitSpan) {
+        bitSpan.outerHTML = `<span class="hidden-bit found">${secretChars[index]}</span>`;
+      }
+    };
+
+    document.getElementById('closeEggBtn').onclick = () => {
+      document.getElementById('easter-egg-overlay').classList.remove('show');
+    };
+
+    /* ================= Render Timeline ================= */
+    function renderTimeline() {
+      const container = document.getElementById('vTimeline');
+      container.innerHTML = timelineData.map((data, i) => `
+        <div class="v-item" id="era-${i}">
+          <div class="v-dot"></div>
+          
+          <div class="v-era-side reveal" onclick="document.getElementById('era-${i}').scrollIntoView({behavior:'smooth'})">
+            <div class="v-era-num">0${i+1}</div>
+            <div class="v-era-label">${data.era}</div>
+          </div>
+
+          <div class="v-content reveal" data-glow="${data.glow}" data-grid="${data.bg}" data-size="${data.size}">
+            <h3>${data.title}</h3>
+            <p class="lead">${data.lead} <span style="opacity:0.5; font-size:13px; margin-left:8px;">[Find hidden ${getHiddenBitHTML(i)} ]</span></p>
+            
+            <button class="btn-star" onclick="toggleStarMap(${i})">✦ Switch to Star Map</button>
+
+            <div class="list-container" id="list-${i}">
+              <ul class="modal-items">
+                ${data.items.map((it, i2) => `
+                  <li class="acc-item">
+                    <div class="acc-header" onclick="toggleAccordion(this)">
+                      <span class="acc-year">${it.year}</span>
+                      <span class="acc-title">${it.name}</span>
+                      <span class="acc-icon">+</span>
+                    </div>
+                    <div class="acc-body">
+                      <div class="acc-body-inner">
+                        <img src="${it.img}" class="acc-img" loading="lazy">
+                        <div class="acc-text">${it.desc}</div>
+                      </div>
+                    </div>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="star-map-area" id="star-${i}">
+              <button class="btn-star" onclick="toggleStarMap(${i})" style="position:absolute; top:16px; right:16px; z-index:10;">Return to Archive ×</button>
+              ${data.items.map((it, i2) => `
+                <div class="star-node" style="left:${20 + i2 * 30}%; top:${40 + Math.random()*20}%;" data-name="${it.name}" onclick="openStarModal(${i}, ${i2})"></div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      document.querySelectorAll('.v-content, .v-era-side').forEach(el => {
+        revealObserver.observe(el);
+        if(el.classList.contains('v-content')) glowObserver.observe(el);
+      });
+    }
+
+    window.toggleStarMap = function(idx) {
+      const list = document.getElementById(`list-${idx}`);
+      const star = document.getElementById(`star-${idx}`);
+      if(list.style.display === 'none') { list.style.display = 'block'; star.classList.remove('active'); }
+      else { list.style.display = 'none'; star.classList.add('active'); }
+    };
+
+    window.toggleAccordion = function(header) {
+      const item = header.parentElement;
+      const body = item.querySelector('.acc-body');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.acc-item').forEach(el => {
+        el.classList.remove('open');
+        el.querySelector('.acc-body').style.maxHeight = null;
+        el.querySelector('.acc-icon').textContent = '+';
+      });
+      if(!isOpen) {
+        item.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + "px";
+        header.querySelector('.acc-icon').textContent = '−';
+      }
+    };
+
+    window.openStarModal = function(z, i) {
+      const data = timelineData[z].items[i];
+      document.getElementById('starModalTitle').textContent = data.name;
+      document.getElementById('starModalImg').src = data.img;
+      document.getElementById('starModalDesc').textContent = data.desc;
+      document.getElementById('starModal').style.display = 'grid';
+    };
+    document.getElementById('closeStarModal').onclick = () => document.getElementById('starModal').style.display = 'none';
+
+    /* ================= Observers ================= */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('active'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+
+    const glowObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if(e.isIntersecting) {
+          const el = e.target;
+          document.documentElement.style.setProperty('--glow-color', el.dataset.glow);
+          document.documentElement.style.setProperty('--bg-grid', el.dataset.grid);
+          document.documentElement.style.setProperty('--bg-grid-size', el.dataset.size);
+          
+          const tl = document.querySelector('.v-timeline');
+          tl.classList.add('pulse');
+          setTimeout(() => tl.classList.remove('pulse'), 800);
+        }
+      });
+    }, { rootMargin: '-20% 0px -30% 0px' });
+
+    /* ================= Interactions ================= */
+    let trailOn = true, bit = 0, lastT = 0;
+    window.addEventListener('mousemove', e => {
+      if(!trailOn) return;
+      const now = performance.now();
+      if(now - lastT < 30) return;
+      lastT = now;
+      const el = document.createElement('span');
+      el.className = 'trail-bit';
+      el.textContent = bit++ % 2 === 0 ? '1' : '0';
+      el.style.left = e.clientX + 'px';
+      el.style.top = e.clientY + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 600);
+    });
+
+    window.addEventListener('mousedown', e => {
+      const r = document.createElement('div');
+      r.className = 'click-ripple';
+      r.style.left = e.clientX + 'px';
+      r.style.top = e.clientY + 'px';
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    });
+
+    document.getElementById('trailToggle').onclick = function() {
+      trailOn = !trailOn;
+      this.textContent = trailOn ? 'Trail · ON' : 'Trail · OFF';
+      this.setAttribute('aria-pressed', trailOn);
+    };
+    document.getElementById('soundToggle').onclick = function() {
+      const isOn = this.getAttribute('aria-pressed') === 'true';
+      this.setAttribute('aria-pressed', !isOn);
+      this.textContent = !isOn ? 'Sound · ON' : 'Sound · OFF';
+    };
+
+    const defaultMems = [
+      { year: "2008", device: "Desktop", text: "Playing typing games in computer class." },
+      { year: "2012", device: "Smartphone", text: "Got my first phone with lots of apps." },
+      { year: "2018", device: "MacBook", text: "Wrote my first Hello World." }
+    ];
+    function loadMems() {
+      let stored = localStorage.getItem('taste_mems_v2');
+      let mems = stored ? JSON.parse(stored) : defaultMems;
+      const list = document.getElementById('memoryList');
+      list.innerHTML = mems.map(m => `
+        <div class="memory-card">
+          <div class="mem-head"><span>${m.year}</span><span>${m.device}</span></div>
+          <div class="mem-text">"${m.text}"</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('addMemoryBtn').onclick = () => {
+      const y = document.getElementById('memYear').value || 'Unknown';
+      const d = document.getElementById('memDevice').value || 'Unknown';
+      const t = document.getElementById('memText').value || 'None';
+      let stored = localStorage.getItem('taste_mems_v2');
+      let mems = stored ? JSON.parse(stored) : [...defaultMems];
+      mems.push({ year: y, device: d, text: t });
+      localStorage.setItem('taste_mems_v2', JSON.stringify(mems));
+      document.getElementById('memYear').value = '';
+      document.getElementById('memDevice').value = '';
+      document.getElementById('memText').value = '';
+      loadMems();
+    };
+
+    document.getElementById('binaryBtn').onclick = () => {
+      const val = document.getElementById('binaryInput').value;
+      document.getElementById('binaryOutput').textContent = Array.from(val).map(c => c.codePointAt(0).toString(2).padStart(8, '0')).join(' ');
+    };
+    
+    document.getElementById('certBtn').onclick = () => {
+      const name = document.getElementById('nameInput').value || 'Anonymous';
+      document.getElementById('certName').textContent = name;
+      document.getElementById('certId').textContent = 'CCM-' + Math.floor(Math.random()*9000+1000);
+      document.getElementById('certHash').textContent = Math.random().toString(16).slice(2, 10).toUpperCase();
+      document.getElementById('certDate').textContent = new Date().toLocaleDateString();
+    };
+
+    /* ================= Binary Melody ================= */
+    const melodyInput = document.getElementById("melodyInput"), melodyBtn = document.getElementById("melodyBtn"), melodyOutput = document.getElementById("melodyOutput");
+    let audioCtx = null;
+    async function playMelody() {
+      const text = melodyInput.value.trim() || "HELLO";
+      const bits = Array.from(text).map((ch) => ch.codePointAt(0).toString(2).padStart(8, "0")).join("");
+      melodyOutput.textContent = "Playing: " + text + "\n" + bits.slice(0, 64) + (bits.length > 64 ? "..." : "");
+      
+      if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      if (audioCtx.state === "suspended") { await audioCtx.resume(); }
+      
+      melodyBtn.disabled = true;
+      melodyBtn.textContent = "Playing...";
+      
+      for (let i = 0; i < Math.min(bits.length, 64); i++) {
+        const bit = bits[i];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = bit === "1" ? 660 : 330;
+        
+        const glow = bit === "1" ? "rgba(0, 85, 255, 0.15)" : "rgba(255, 0, 127, 0.1)";
+        document.documentElement.style.setProperty('--glow-color', glow);
+
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.1, audioCtx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.09);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+        await sleep(120);
+      }
+      
+      document.documentElement.style.setProperty('--glow-color', 'rgba(0, 85, 255, 0.04)');
+      melodyOutput.textContent = "Playback complete.";
+      melodyBtn.disabled = false;
+      melodyBtn.textContent = "Play";
+    }
+    melodyBtn.onclick = playMelody;
+
+    renderTimeline();
+    loadMems();
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  </script>
+</body>
+</html>
