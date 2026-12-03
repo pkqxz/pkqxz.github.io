@@ -71,7 +71,6 @@
     h1 span { color: var(--blue); }
     .hero p { color: var(--muted); font-size: 18px; max-width: 540px; margin-bottom: 32px; line-height: 1.7; }
 
-    /* Guide Box */
     .guide-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.02); max-width: 540px; }
     .guide-label { font-family: 'Space Grotesk', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 0.1em; font-weight: 600; margin-bottom: 12px; display: block; text-transform: uppercase; }
     .guide-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -79,7 +78,6 @@
     .guide-item:hover { background: var(--blue-light); color: var(--blue); }
     .guide-item b { font-family: 'Space Grotesk', sans-serif; color: var(--blue); font-size: 13px; }
 
-    /* Quick Jump */
     .quick-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 40px; font-size: 13px; }
     .quick-jump span { color: var(--muted); font-weight: 500; }
     .quick-jump a { color: var(--blue); text-decoration: none; padding: 4px 10px; border: 1px solid rgba(0,85,255,0.2); border-radius: 20px; transition: 0.2s; background: #fff; }
@@ -88,7 +86,6 @@
     .btn { display: inline-flex; align-items: center; justify-content: center; height: 54px; padding: 0 40px; background: var(--blue); color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; text-decoration: none; border: none; border-radius: 12px; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
     .btn:hover { background: #0044cc; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0, 85, 255, 0.2); }
 
-    /* Terminal */
     .hero-terminal { background: #fdfdfd; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.04); position: relative; }
     .terminal-head { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: #e0e0e0; }
@@ -107,7 +104,6 @@
     .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
     .reveal.active { opacity: 1; transform: translateY(0); }
 
-    /* Timeline */
     .v-timeline { position: relative; max-width: 1100px; margin: 0 auto; }
     .v-timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 30px; width: 2px; background: #f0f0f0; }
     .v-item { position: relative; display: flex; gap: 60px; margin-bottom: 100px; padding-left: 80px; scroll-margin-top: 100px; }
@@ -124,7 +120,7 @@
     .v-content h3 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; margin-bottom: 16px; color: var(--text); }
     .v-content p.lead { color: var(--muted); font-size: 16px; margin-bottom: 30px; max-width: 700px; }
 
-    /* Items */
+    /* Accordion */
     .modal-items { list-style: none; display: grid; gap: 0; border-top: 1px solid var(--border); }
     .acc-item { background: transparent; overflow: hidden; position: relative; transition: 0.3s; border-bottom: 1px solid var(--border); }
     .acc-header { display: flex; align-items: center; padding: 24px 0; transition: 0.3s; }
@@ -134,10 +130,39 @@
     .acc-icon { color: var(--muted); transition: transform 0.3s; font-family: monospace; }
     .acc-item.open .acc-icon { transform: rotate(45deg); color: var(--blue); }
     .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-    .acc-body-inner { padding: 0 0 24px 100px; display: flex; gap: 32px; }
+    
+    .acc-body-inner { padding: 0 0 24px 100px; display: flex; gap: 32px; align-items: flex-start; }
     .acc-img { width: 240px; height: 160px; object-fit: cover; flex-shrink: 0; border-radius: 12px; transition: 0.3s; }
-    .acc-text { color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .acc-text { flex: 1; color: var(--muted); font-size: 15px; }
     .acc-item.open::after { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 100%; background: var(--blue); }
+
+    /* ===== NEW: 结构化数据表排版 (对应图2) ===== */
+    .exhibit-details {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .detail-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-label {
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .detail-value {
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+    }
 
     /* Star Map */
     .btn-star { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; border-radius: 8px; transition: 0.3s; margin-bottom: 20px; }
@@ -233,6 +258,7 @@
       .acc-header { flex-direction: column; align-items: flex-start; gap: 8px; }
       .acc-year { width: auto; }
       .field-row { flex-direction: column; }
+      .detail-row { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; }
     }
   </style>
 </head>
@@ -261,7 +287,6 @@
           <h1>From Abacus to<br><span>Artificial Intelligence</span></h1>
           <p>Tracing the history of computing technology from specialized tools to mass culture, with a focus on key milestones in China's independent innovation.</p>
           
-          <!-- Exhibition Guide -->
           <div class="guide-box">
             <span class="guide-label">Exhibition Guide</span>
             <div class="guide-steps">
@@ -272,7 +297,6 @@
             </div>
           </div>
 
-          <!-- Quick Jump -->
           <div class="quick-jump">
             <span>Quick Jump:</span>
             <a href="#era-0">Mechanical Dawn</a>
@@ -390,12 +414,14 @@
     <span>Designed with Silicon Valley Taste</span>
   </footer>
 
-  <div id="starModal" style="display:none; position:fixed; inset:0; background:rgba(255,255,255,0.8); z-index:200; place-items:center; padding:24px; backdrop-filter:blur(10px);">
-    <div style="max-width:640px; width:100%; border:1px solid var(--border); padding:40px; position:relative; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.1);">
+  <!-- Star Modal -->
+  <div id="starModal" style="display:none; position:fixed; inset:0; background:rgba(255,255,255,0.85); z-index:200; place-items:center; padding:24px; backdrop-filter:blur(10px);">
+    <div style="max-width:640px; width:100%; border:1px solid var(--border); padding:40px; position:relative; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto;">
       <button id="closeStarModal" style="position:absolute; top:16px; right:16px; background:none; border:none; color:var(--muted); font-size:28px; cursor:pointer;">×</button>
       <h3 id="starModalTitle" style="font-family:'Space Grotesk'; font-size:28px; margin-bottom:16px; color:var(--text);"></h3>
       <img id="starModalImg" style="width:100%; height:240px; object-fit:cover; margin-bottom:24px; border-radius:12px;">
-      <p id="starModalDesc" style="color:var(--muted); font-size:15px; line-height:1.8;"></p>
+      <!-- 模态框内的数据表排版将注入到这里 -->
+      <div id="starModalDesc"></div>
     </div>
   </div>
 
@@ -412,6 +438,40 @@
   </div>
 
   <script>
+    /* ================= 结构化文字解析器 (对应图2排版) ================= */
+    function parseDesc(descStr) {
+      // 将内部标签转换为可分割的占位符
+      let str = descStr
+        .replace(/\[Time\]\s*/gi, '||Time||')
+        .replace(/\[Person\]\s*/gi, '||People||')
+        .replace(/\[Event\]\s*/gi, '||Event||')
+        .replace(/\[Significance\]\s*/gi, '||Significance||');
+
+      if (!str.includes('||')) return `<div class="detail-value">${descStr}</div>`;
+
+      // 按占位符分割并过滤空字符串
+      let parts = str.split('||').filter(p => p.trim() !== '');
+      let html = '<div class="exhibit-details">';
+      
+      for (let i = 0; i < parts.length; i += 2) {
+        let label = parts[i];
+        let value = parts[i + 1] || '';
+        // 移除句首多余的句号
+        value = value.replace(/^\.\s*/, '');
+        
+        if (value) {
+          html += `
+            <div class="detail-row">
+              <div class="detail-label">${label}</div>
+              <div class="detail-value">${value}</div>
+            </div>
+          `;
+        }
+      }
+      html += '</div>';
+      return html;
+    }
+
     /* ================= Typing Animation ================= */
     const snippets = [
 `// Museum Theme
@@ -574,7 +634,8 @@ const superComputer = {
                     <div class="acc-body">
                       <div class="acc-body-inner">
                         <img src="${it.img}" class="acc-img" loading="lazy">
-                        <div class="acc-text">${it.desc}</div>
+                        <!-- 注入解析后的结构化数据 -->
+                        <div class="acc-text">${parseDesc(it.desc)}</div>
                       </div>
                     </div>
                   </li>
@@ -625,7 +686,8 @@ const superComputer = {
       const data = timelineData[z].items[i];
       document.getElementById('starModalTitle').textContent = data.name;
       document.getElementById('starModalImg').src = data.img;
-      document.getElementById('starModalDesc').textContent = data.desc;
+      // 模态框内也使用结构化数据排版
+      document.getElementById('starModalDesc').innerHTML = parseDesc(data.desc);
       document.getElementById('starModal').style.display = 'grid';
     };
     document.getElementById('closeStarModal').onclick = () => document.getElementById('starModal').style.display = 'none';
